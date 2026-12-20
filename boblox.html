@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova</title>
+  <style>
+    :root { --ink:#191919; --line:#e2e2e2; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#fff; font-family:"Segoe UI",Tahoma,sans-serif; }
+    button,input { font:inherit; }
+    button,a { cursor:pointer; }
+    .topbar { height:70px; position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:18px; padding:0 20px 0 16px; color:#fff; background:#272727; }
+    .brand { flex:none; width:38px; height:38px; display:grid; place-items:center; color:#fff; background:#2286d8; border-radius:9px; text-decoration:none; box-shadow:0 3px 10px rgba(34,134,216,.35); transform:rotate(-8deg); }
+    .brand span { font-size:21px; font-weight:950; line-height:1; transform:rotate(8deg); }
+    .topnav { height:100%; display:flex; }
+    .topnav a { height:100%; display:flex; align-items:center; padding:0 11px; color:#fff; text-decoration:none; font-size:15px; font-weight:650; }
+    .topnav a:hover { background:#3b3b3b; }
+    .search { min-width:150px; max-width:430px; height:38px; flex:1; display:flex; align-items:center; border:1px solid #777; border-radius:8px; background:#4a4a4a; }
+    .search svg { width:18px; height:18px; flex:none; margin-left:11px; }
+    .search input { width:100%; height:100%; border:0; outline:0; padding:0 10px; color:#fff; background:transparent; }
+    .top-actions { display:flex; align-items:center; gap:4px; }
+    .icon-button,.robux { height:38px; display:grid; place-items:center; border:0; border-radius:50%; color:#fff; background:transparent; }
+    .robux { display:flex; gap:5px; border-radius:20px; padding:0 10px; font-weight:750; }
+    .icon-button:hover,.robux:hover { background:#3b3b3b; }
+    .icon-button svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; }
+    .gem { width:18px; height:18px; background:#bec6cc; clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%); }
+    .layout { display:grid; grid-template-columns:188px minmax(0,1fr); }
+    .sidebar { position:sticky; top:70px; height:calc(100vh - 70px); border-right:1px solid #ededed; background:#fff; overflow-y:auto; }
+    .profile { height:64px; display:flex; align-items:center; gap:10px; padding:10px 16px; color:var(--ink); text-decoration:none; }
+    .avatar { width:42px; height:42px; display:grid; place-items:center; border:2px solid #fff; border-radius:50%; background:#dfeaf7; box-shadow:0 0 0 1px #cfcfcf; font-weight:800; }
+    .profile-copy { display:flex; flex-direction:column; }
+    .owner-label { color:#2286d8; font-size:11px; font-weight:800; }
+    .side-group { border-top:1px solid #ededed; padding:7px 0; }
+    .side-link { height:38px; display:flex; align-items:center; gap:11px; padding:0 18px; color:#303030; text-decoration:none; font-size:14px; }
+    .side-link:hover,.side-link.active { background:#efefef; }
+    .side-link.active { font-weight:700; }
+    .side-link svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; }
+    main { min-width:0; padding:28px 32px 60px; }
+    .section { margin-bottom:34px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .section h2 { margin:0; font-size:21px; }
+    .see-all { border:0; color:#555; background:transparent; font-weight:700; }
+    .carousel { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 50px)/6); gap:10px; overflow-x:auto; scrollbar-width:none; }
+    .carousel::-webkit-scrollbar { display:none; }
+    .game { min-width:0; border-radius:7px; cursor:pointer; transition:.12s ease; }
+    .game:hover { transform:translateY(-3px); }
+    .game-thumb { width:100%; aspect-ratio:1/1; display:block; object-fit:cover; border-radius:7px; background:#dfe4e8; }
+    .game-title { height:38px; margin:7px 0 1px; overflow:hidden; font-size:14px; line-height:19px; font-weight:700; }
+    .game-meta { display:flex; gap:5px; color:#676767; font-size:12px; }
+    .generic-thumb { width:100%; aspect-ratio:1/1; display:grid; place-items:center; border-radius:7px; color:#fff; font-size:44px; }
+    .featured { display:grid; grid-template-columns:2fr 1fr; gap:12px; }
+    .featured-main,.featured-side { min-height:220px; position:relative; overflow:hidden; border-radius:8px; background:#e8ebee; }
+    .featured img { width:100%; height:100%; display:block; object-fit:cover; }
+    .featured-label { position:absolute; left:14px; bottom:12px; color:#fff; font-size:16px; font-weight:800; text-shadow:0 2px 6px #000; }
+    .account-menu { width:240px; display:none; position:absolute; right:12px; top:62px; z-index:60; border:1px solid #d5d5d5; border-radius:6px; background:#fff; box-shadow:0 6px 24px rgba(0,0,0,.18); }
+    .account-menu.open { display:block; }
+    .menu-profile { display:flex; align-items:center; gap:10px; padding:14px; border-bottom:1px solid #eee; }
+    .menu-profile strong { display:block; }
+    .menu-profile span { color:#777; font-size:12px; }
+    .menu-row { width:100%; height:42px; display:flex; align-items:center; padding:0 14px; border:0; color:#333; background:#fff; text-align:left; }
+    .menu-row:hover { background:#f2f2f2; }
+    .owner-modal { display:none; position:fixed; inset:0; z-index:90; place-items:center; padding:20px; background:rgba(0,0,0,.55); }
+    .owner-modal.open { display:grid; }
+    .owner-card { width:min(430px,100%); border-radius:8px; background:#fff; box-shadow:0 12px 36px rgba(0,0,0,.35); }
+    .owner-head { height:58px; display:flex; align-items:center; justify-content:space-between; padding:0 12px 0 20px; border-bottom:1px solid #e5e5e5; }
+    .owner-head h2 { margin:0; font-size:20px; }
+    .owner-close { width:36px; height:36px; border:0; border-radius:50%; background:transparent; font-size:28px; }
+    .owner-body { padding:20px; }
+    .owner-field { display:flex; gap:8px; }
+    .owner-field input { flex:1; height:44px; border:1px solid #bbb; border-radius:6px; padding:0 12px; }
+    .owner-field button { height:44px; border:0; border-radius:6px; padding:0 14px; color:#fff; background:#2286d8; font-weight:800; }
+    .owner-message { min-height:18px; margin:12px 0 0; color:#16804a; font-size:13px; }
+    .owner-email { display:block; margin-bottom:14px; color:#2286d8; text-decoration:none; font-size:13px; font-weight:700; }
+    .owner-email:hover { text-decoration:underline; }
+    .upgrade-box { margin-top:16px; border:1px solid #dfe3e7; border-radius:8px; padding:14px; background:#f7f9fa; }
+    .upgrade-box h3 { margin:0 0 6px; font-size:15px; }
+    .upgrade-note { margin:0 0 12px; color:#62676b; font-size:12px; line-height:1.45; }
+    .gmail-consent { display:flex; align-items:flex-start; gap:8px; margin-bottom:12px; font-size:13px; }
+    .gmail-consent input { margin-top:3px; }
+    .upgrade-actions { display:flex; gap:8px; }
+    .upgrade-button { height:40px; border:0; border-radius:6px; padding:0 13px; color:#fff; background:#2286d8; font-weight:800; }
+    .upgrade-button:disabled { cursor:not-allowed; color:#777; background:#ddd; }
+    .upgrade-version { margin-left:auto; align-self:center; color:#666; font-size:12px; font-weight:700; }
+    @media (max-width:1100px) { .carousel { grid-auto-columns:calc((100% - 40px)/5); } .topnav a:nth-last-child(-n+2) { display:none; } }
+    @media (max-width:860px) { .layout { grid-template-columns:70px minmax(0,1fr); } .sidebar { width:70px; } .profile-copy,.side-link span { display:none; } .side-link { justify-content:center; padding:0; } main { padding:22px 18px 50px; } .carousel { grid-auto-columns:calc((100% - 30px)/4); } .featured { grid-template-columns:1fr; } .featured-side { display:none; } }
+    @media (max-width:620px) { .topbar { height:62px; gap:8px; padding:0 10px; } .topnav { display:none; } .search { max-width:none; } .robux,.top-actions .icon-button:last-child { display:none; } .layout { display:block; } .sidebar { display:none; } main { padding:18px 12px 78px; } .carousel { grid-auto-columns:42%; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Nova home"><span>✦</span></a>
+    <nav class="topnav"><a href="#">Discover</a><a href="#">Avatar Shop</a><a href="#">Create</a></nav>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><input type="search" id="searchInput" placeholder="Search" aria-label="Search"></label>
+    <div class="top-actions">
+      <button class="robux" id="topRobux" type="button"><div class="gem"></div><span id="topRobuxBalance">8</span></button>
+      <button class="icon-button" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+      <button class="icon-button" id="profileButton" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 01-.2 1.7l2 1.5-2 3.4-2.5-1a7 7 0 01-2.8 1.6L13 21H9l-.5-1.8a7 7 0 01-2.8-1.6l-2.5 1-2-3.4 2-1.5A7 7 0 013 12c0-.6.1-1.2.2-1.7l-2-1.5 2-3.4 2.5 1A7 7 0 018.5 5L9 3h4l.5 2a7 7 0 012.8 1.6l2.5-1 2 3.4-2 1.5c.1.5.2 1.1.2 1.5z"/></svg></button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="profile" href="#"><div class="avatar">D</div><div class="profile-copy"><strong id="profileName">Dan</strong><span class="owner-label" id="ownerLabel">OWNER</span></div></a>
+      <div class="side-group">
+        <a class="side-link active" href="#"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></a>
+        <a class="side-link" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><span>Profile</span></a>
+        <a class="side-link" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span>Friends</span></a>
+        <a class="side-link" href="#"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM8 7V5h8v2M8 11h8M8 15h5"/></svg><span>Chat</span></a>
+      </div>
+      <div class="side-group">
+        <a class="side-link" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg><span>Avatar</span></a>
+        <a class="side-link" href="#"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8-9 8z"/></svg><span>Inventory</span></a>
+        <a class="side-link" href="#"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8v8H8z"/></svg><span>Trade</span></a>
+        <a class="side-link" href="#"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12M8 20v-7h8v7"/></svg><span>Groups</span></a>
+      </div>
+    </aside>
+    <main>
+      <section class="section"><div class="section-head"><h2>Recommended For You</h2><button class="see-all">See All</button></div><div class="carousel">
+        <article class="game" data-title="Nova"><img class="game-thumb" src="images/game1.jpg" alt="Nova"><h3 class="game-title">Nova</h3><div class="game-meta"><span>▲ 14M</span><span>• 92%</span></div></article>
+        <article class="game" data-title="Pet Simulator 99"><img class="game-thumb" src="images/game2.jpg" alt="Pet Simulator"><h3 class="game-title">Pet Simulator 99</h3><div class="game-meta"><span>▲ 27M</span><span>• 89%</span></div></article>
+        <article class="game" data-title="Tower of Hell"><img class="game-thumb" src="images/game3.jpg" alt="Tower"><h3 class="game-title">Tower of Hell</h3><div class="game-meta"><span>▲ 8M</span><span>• 95%</span></div></article>
+        <article class="game" data-title="Blox Fruits"><img class="game-thumb" src="images/game4.jpg" alt="Blox Fruits"><h3 class="game-title">Blox Fruits</h3><div class="game-meta"><span>▲ 31M</span><span>• 91%</span></div></article>
+        <article class="game" data-title="The Strongest Battlegrounds"><div class="generic-thumb" style="background:linear-gradient(135deg,#ff865e,#dc3e55)">⚡</div><h3 class="game-title">The Strongest Battlegrounds</h3><div class="game-meta"><span>▲ 5M</span><span>• 94%</span></div></article>
+        <article class="game" data-title="Murder Mystery 2"><div class="generic-thumb" style="background:linear-gradient(135deg,#58c98b,#168c67)">🌿</div><h3 class="game-title">Murder Mystery 2</h3><div class="game-meta"><span>▲ 18M</span><span>• 87%</span></div></article>
+      </div></section>
+      <section class="section"><div class="section-head"><h2>Continue</h2><button class="see-all">See All</button></div><div class="carousel">
+        <article class="game" data-title="Welcome to Bloxburg"><div class="generic-thumb" style="background:linear-gradient(135deg,#738bea,#4354ad)">🏠</div><h3 class="game-title">Welcome to Bloxburg</h3><div class="game-meta"><span>▲ 2M</span><span>• 90%</span></div></article>
+        <article class="game" data-title="Natural Disaster Survival"><div class="generic-thumb" style="background:linear-gradient(135deg,#ffbf53,#d77a21)">🧱</div><h3 class="game-title">Natural Disaster Survival</h3><div class="game-meta"><span>▲ 12M</span><span>• 93%</span></div></article>
+        <article class="game" data-title="Mega Obby Challenge"><img class="game-thumb" src="images/game3.jpg" alt="Obby"><h3 class="game-title">Mega Obby Challenge</h3><div class="game-meta"><span>▲ 4M</span><span>• 88%</span></div></article>
+        <article class="game" data-title="Adopt Me!"><img class="game-thumb" src="images/game1.jpg" alt="Adopt Me"><h3 class="game-title">Adopt Me!</h3><div class="game-meta"><span>▲ 22M</span><span>• 96%</span></div></article>
+        <article class="game" data-title="Dress To Impress"><div class="generic-thumb" style="background:linear-gradient(135deg,#dc72aa,#873c91)">🎭</div><h3 class="game-title">Dress To Impress</h3><div class="game-meta"><span>▲ 9M</span><span>• 92%</span></div></article>
+        <article class="game" data-title="Driving Empire"><div class="generic-thumb" style="background:linear-gradient(135deg,#56bad6,#287b9c)">🚗</div><h3 class="game-title">Driving Empire</h3><div class="game-meta"><span>▲ 6M</span><span>• 86%</span></div></article>
+      </div></section>
+      <section class="section"><div class="section-head"><h2>Top Picks</h2><button class="see-all">See All</button></div><div class="featured"><div class="featured-main"><img src="images/game2.jpg" alt="Featured"><div class="featured-label">Featured Experience</div></div><div class="featured-side"><img src="images/game4.jpg" alt="Popular"><div class="featured-label">Popular Now</div></div></div></section>
+    </main>
+  </div>
+  <div class="account-menu" id="accountMenu"><div class="menu-profile"><div class="avatar">D</div><div><strong id="menuName">Dan</strong><span id="menuEmail">danielolude67@gmail.com</span></div></div><button class="menu-row" id="ownerMenuButton">Owner Settings</button><button class="menu-row">Profile</button><button class="menu-row">Settings</button><button class="menu-row">Log Out</button></div>
+  <div class="owner-modal" id="ownerModal" role="dialog" aria-modal="true"><div class="owner-card"><div class="owner-head"><h2>Owner Settings</h2><button class="owner-close" id="ownerClose" type="button" aria-label="Close">&times;</button></div><div class="owner-body"><a class="owner-email" id="ownerEmail" href="mailto:danielolude67@gmail.com">danielolude67@gmail.com</a><form class="owner-field" id="robuxForm"><input id="robuxInput" type="number" min="0" step="1" value="8" aria-label="Robux amount"><button type="submit">Apply Robux</button></form>
+    <div class="upgrade-box">
+      <h3>Automatic Update</h3>
+      <p class="upgrade-note">This asks for permission to connect Gmail to the Nova page for account updates and notifications. A live Gmail connection also requires Google OAuth setup. No password is requested or stored.</p>
+      <label class="gmail-consent"><input id="gmailConsent" type="checkbox"><span>I accept Gmail connection requests for danielolude67@gmail.com.</span></label>
+      <div class="upgrade-actions"><button class="upgrade-button" id="upgradeButton" type="button" disabled>Upgrade now</button><span class="upgrade-version" id="upgradeVersion">Version 1.0</span></div>
+    </div>
+    <p class="owner-message" id="ownerMessage" aria-live="polite"></p></div></div></div>
+  <script src="doblox.js"></script>
+</body>
+</html>
